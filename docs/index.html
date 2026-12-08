@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>皮克敏活動情報站</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6faf1;--card:#fff;--ink:#1f2d1c;--mute:#5f7058;--line:#dbe6d2;--accent:#3f8f3a;--pill:#e8f2e0}
+@media (prefers-color-scheme:dark){:root{--bg:#141b12;--card:#1d271a;--ink:#e8f0e3;--mute:#9bb092;--line:#2e3d29;--accent:#7bd070;--pill:#26341f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}h1{font-size:1.5rem;margin:0 0 4px}.sub{color:var(--mute);font-size:.9rem;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:.9rem;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.card.now{border-color:var(--accent);box-shadow:0 0 0 2px var(--pill)}.card.past{opacity:.55}
+.row{display:flex;justify-content:space-between;gap:8px}.title{font-weight:600}.date{color:var(--mute);font-size:.85rem}
+.tag{display:inline-block;font-size:.75rem;background:var(--pill);color:var(--accent);border-radius:6px;padding:1px 8px;margin-right:6px}
+.st{font-size:.8rem;white-space:nowrap;color:var(--mute)}.card.now .st{color:var(--accent);font-weight:600}
+p.d{margin:6px 0 0;font-size:.92rem}a{color:var(--accent)}
+.btn{margin-top:8px;border:1px solid var(--line);background:var(--pill);color:var(--accent);border-radius:8px;padding:4px 12px;font-size:.85rem;cursor:pointer}
+.loc{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);font-size:.88rem}
+.loc ol{margin:6px 0;padding-left:22px}.n{color:var(--mute);font-size:.8rem}
+</style>
+</head>
+<body><main>
+<h1>🌱 皮克敏活動情報站</h1><p class="sub" id="sub"></p><div class="chips" id="chips"></div><div id="list"></div>
+<p class="n" id="foot"></p>
+</main>
+<script>
+const DATA={"events": [{"id": "m01", "s": "2027-01-30", "e": "2027-01-31", "t": "Pikmin Bloom Journey 2027 in 台北", "c": "實體活動", "d": "首度在台灣舉辦的付費實體活動，官方宣傳圖以台北 101 為主題。地點、票價與購票方式預計 12 月公開，請留意官方公告。", "loc": [25.0339, 121.5645, "台北 101（官方宣傳圖主視覺，實際活動範圍尚未確認）"]}, {"id": "m02", "s": "2026-12-07", "e": "2026-12-31", "t": "函館元町地區 漫步各地迷你活動（日本北海道）", "c": "迷你散步", "d": "12/7 9:00（當地時間）起常設免費，需親自到場。滑動 5 個特殊地點得金色花苗（白色金色禮物貼紙），共 8 個特殊地點可領花苗或明信片。每個曆年可參加一次，1/1 重置。「十字街」是電車站，請在人行道等安全處操作。", "loc": [41.7644, 140.71438, "函館元町地區（8 個特殊地點的中心附近）"], "map": "https://www.google.com/maps/d/viewer?mid=15bk2hRE02ZW69kX9Gf4Ar3W0jBjyJdE", "spots": [{"n": "十字街（Jujigai Station）", "la": 41.764505, "ln": 140.719417}, {"n": "金森紅磚倉庫", "la": 41.766843, "ln": 140.716668}, {"n": "函館市舊英國領事館", "la": 41.766136, "ln": 140.710386}, {"n": "函館元町公園", "la": 41.765652, "ln": 140.709654}, {"n": "八幡坂（Hachiman Zaka Slope）", "la": 41.763845, "ln": 140.711623}, {"n": "函館山纜車（Mt. Hakodate Ropeway）", "la": 41.760928, "ln": 140.714118}, {"n": "五島軒本店", "la": 41.763411, "ln": 140.716069}, {"n": "函館市地域交流城市建設中心", "la": 41.76386, "ln": 140.717089}], "replaces": "dec26-hakodateminiwalk"}, {"id": "m03", "s": "2026-10-07", "e": "2026-12-31", "t": "海洋博公園 漫步各地迷你活動（沖繩）", "c": "迷你散步", "d": "第一個常設免費迷你活動，滑動 4 個特殊地點得金色禮物貼紙（藍色）金色花苗，共 7 個特殊地點，每曆年一次。", "loc": [26.6942, 127.8786, "沖繩美麗海海洋博公園（約略位置）"], "replaces": "oct26-oceanexpominiwalk"}, {"id": "m04", "s": "2026-11-13", "e": "2027-01-04", "t": "巴黎老佛爺百貨 皮克敏週邊", "c": "聯名", "d": "香榭麗舍大道老佛爺百貨有皮克敏週邊商品，遊戲內也有特殊地點與地點挑戰。", "loc": [48.8714, 2.3036, "巴黎香榭麗舍大道老佛爺百貨（約略位置）"]}, {"id": "m05", "s": "2026-11-21", "e": "2026-11-22", "t": "Pikmin Bloom Journey 2026 in 神戶", "c": "實體活動", "d": "付費實體活動，9:00–18:00（日本時間），票價 2,900 日圓，範圍約三宮站至神戶站 5 公里。", "loc": [34.6764, 135.1871, "美利堅公園（神戶，主要活動據點）"], "replaces": "sep26-pikminbloomjourney-kobe"}, {"id": "m06", "s": "2026-11-27", "e": "2026-11-29", "t": "神戶（+周邊地區）各地挑戰（線上）", "c": "實體活動", "d": "全球玩家可購票遠端參加，台灣票價新台幣 330 元。"}, {"id": "m07", "s": "2026-12-01", "e": "2026-12-31", "t": "佳節活動", "c": "活動", "d": "手搖鈴飾品皮克敏登場，完成活動挑戰與收集雪花球可兌換獎勵；2025 裝飾、裝飾球飾品限時回歸。"}, {"id": "m08", "s": "2026-12-05", "e": "2026-12-06", "t": "巨大奇異蘑菇（第 1 波）", "c": "蘑菇", "d": "擊敗蘑菇可獲得稀有神祕箱。"}, {"id": "m09", "s": "2026-12-07", "e": "2026-12-07", "t": "全家五週年聯名結束", "c": "聯名", "d": "最後機會到全家特殊地點領取五週年紀念零食飾品花苗，每個地點每 7 天可領一次。"}, {"id": "m10", "s": "2026-12-09", "e": "2026-12-09", "t": "神祕洞窟開放", "c": "活動", "d": "等級 20 即可派出皮克敏深入地下，擊敗原生生物並收集寶物圖鑑。"}, {"id": "m11", "s": "2026-12-12", "e": "2026-12-13", "t": "12 月社群日（酢漿草）", "c": "社群日", "d": "12/12 0:00 至 12/13 23:59（當地時間）。走路取得新花徽章，並限時販售社群日禮包與任務票券。", "replaces": "dec26-communityday"}, {"id": "m12", "s": "2026-12-12", "e": "2026-12-13", "t": "巨大奇異蘑菇（第 2 波）", "c": "蘑菇", "d": "與社群日同時登場。"}, {"id": "m13", "s": "2026-12-16", "e": "2026-12-16", "t": "特殊任務票券開賣", "c": "商店", "d": "販售手搖鈴、2025 裝飾、裝飾球三款自選色票券。"}, {"id": "m14", "s": "2026-12-19", "e": "2026-12-20", "t": "巨大奇異蘑菇（第 3 波）", "c": "蘑菇", "d": "第 3 波蘑菇登場。"}, {"id": "m15", "s": "2026-12-26", "e": "2026-12-27", "t": "巨大奇異蘑菇（第 4 波）", "c": "蘑菇", "d": "第 4 波蘑菇登場。"}, {"id": "m16", "s": "2026-12-31", "e": "2026-12-31", "t": "佳節活動結束", "c": "活動", "d": "雪花球與活動挑戰最後收集期限，23:59 截止。"}], "updated": "2026-12-08 09:42"};
+const CATS=["全部","社群日","蘑菇","活動","實體活動","迷你散步","商店","聯名"];let cur="全部";
+const tz=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Taipei"}));
+const today=new Date(tz.getFullYear(),tz.getMonth(),tz.getDate());
+const P=x=>{const a=x.split("-");return new Date(+a[0],a[1]-1,+a[2])};
+const fmt=(a,b)=>{const f=x=>{const d=P(x);return (d.getMonth()+1)+"/"+d.getDate()};return a===b?f(a):f(a)+" – "+f(b)};
+function status(e){if(today>P(e.e))return["past","已結束"];if(today>=P(e.s))return["now","進行中"];return["soon","還有 "+Math.round((P(e.s)-today)/864e5)+" 天"]}
+const h=(t,c,x)=>{const el=document.createElement(t);if(c)el.className=c;if(x!=null)el.textContent=x;return el};
+const gm=(a,b)=>"https://www.google.com/maps/search/?api=1&query="+a+","+b;
+const link=(href,text)=>{const a=h("a",null,text);if(/^https:\/\//.test(href)){a.href=href;a.target="_blank";a.rel="noopener"}return a};
+function addLoc(c,e){
+  if(!e.loc&&!e.spots&&!e.map)return;
+  const bt=h("button","btn","📍 座標與特殊地點"),bx=h("div","loc");bx.hidden=true;
+  if(e.loc){bx.append(h("div",null,e.loc[2]||""),h("div",null,e.loc[0]+", "+e.loc[1]),link(gm(e.loc[0],e.loc[1]),"在 Google 地圖開啟 ↗"))}
+  if(e.map){bx.append(h("div"),link(e.map,"官方特殊地點地圖 ↗"))}
+  if(e.spots&&e.spots.length){bx.append(h("div",null,"特殊地點（"+e.spots.length+"）"));
+    const ol=h("ol");e.spots.forEach(s=>{const li=h("li");li.append(link(gm(s.la,s.ln),s.n||"地點"),document.createTextNode("  "+s.la.toFixed(5)+", "+s.ln.toFixed(5)));ol.append(li)});bx.append(ol)}
+  bt.onclick=()=>{bx.hidden=!bx.hidden};c.append(bt,bx)}
+function render(){
+  const box=document.getElementById("chips");box.textContent="";
+  CATS.forEach(c=>{const b=h("button","chip",c);b.setAttribute("aria-pressed",c===cur);b.onclick=()=>{cur=c;render()};box.append(b)});
+  const L=document.getElementById("list");L.textContent="";
+  DATA.events.slice().sort((a,b)=>((status(a)[0]==="past")-(status(b)[0]==="past"))||(P(a.s)-P(b.s)))
+   .filter(e=>cur==="全部"||e.c===cur).forEach(e=>{
+    const st=status(e),c=h("div","card "+(st[0]==="past"?"past":st[0]==="now"?"now":""));
+    const r=h("div","row"),l=h("div"),t=h("div","title");t.append(h("span","tag",e.c));
+    t.append(e.url?link(e.url,e.t):document.createTextNode(e.t));
+    l.append(t,h("div","date",fmt(e.s,e.e)));r.append(l,h("div","st",st[1]));
+    c.append(r,h("p","d",e.d));addLoc(c,e);L.append(c)})}
+document.getElementById("sub").textContent="今天是 "+(today.getMonth()+1)+"/"+today.getDate()+"（台北時間）";
+document.getElementById("foot").textContent="資料更新於 "+DATA.updated+"（台北時間），來源：Pikmin Bloom 官方新聞。";
+if(!DATA.events.length){document.getElementById("list").textContent="這是頁面樣板，沒有資料。請改開 docs/index.html（執行 update_events.py 後會產生）。"}
+render();
+</script></body></html>
