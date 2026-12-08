@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """抓 Pikmin Bloom 官方新聞 -> 與手動資料合併 -> 產生 docs/index.html。只用標準函式庫。"""
-import json, re, html, sys, urllib.request
+import json, re, html, sys, urllib.request, urllib.error
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).parent
 BASE = "https://pikminbloom.com"
-LIST_URLS = [BASE + "/zh_hant/news", BASE + "/en/news"]
+LIST_URLS = [BASE + "/zh_hant/news", BASE + "/en/news", BASE + "/news", BASE + "/sitemap.xml",
+             BASE + "/en/sitemap.xml", BASE + "/zh_hant/sitemap.xml"]
 EXTRA_SLUGS = []            # 抓不到新聞列表時，可手動加 slug，例如 "jan27-communityday"
 MAX_PAGES = 40
 UA = {"User-Agent": "Mozilla/5.0 (personal pikmin events page)"}
@@ -37,8 +38,34 @@ def meta(page, prop):
     return ""
 
 
+SLUG = r"[a-z]{3,9}\d{2}-[a-z0-9-]{3,}"
+
+
 def slugs_from(text):
-    return sorted(set(re.findall(r"/news/([a-z]{3,9}\d{2}-[a-z0-9-]+)", text)))
+    found = set(re.findall(r"/news/(%s)" % SLUG, text))
+    found |= set(re.findall(r"[\"'](%s)[\"'?#]" % SLUG, text))   # JSON 裡只有 slug 的情況
+    return sorted(found)
+
+
+def guess_slugs():
+    """官方每月社群日網址有固定規律，直接猜接下來幾個月（猜錯會是 404，會被安靜略過）。"""
+    out, d = set(), date.today().replace(day=1)
+    names = list(MONTHS)
+    for k in range(-1, 4):
+        y, mo = d.year + (d.month - 1 + k) // 12, (d.month - 1 + k) % 12
+        for n in {names[mo][:3].lower(), names[mo].lower()}:
+            out.add("%s%02d-communityday" % (n, y % 100))
+    return out
+
+
+def diagnose(url, text):
+    cands = slugs_from(text)
+    print("  %s -> %d bytes, %d 個 slug" % (url, len(text), len(cands)))
+    if not cands:
+        hits = sorted(set(re.findall(r"(?:src|href)=\"([^\"]*(?:news|api|json|_next)[^\"]*)\"", text)))[:12]
+        for h in hits:
+            print("     可能相關:", h)
+    return cands
 
 
 def slug_key(s):  # 新的排前面
@@ -138,10 +165,10 @@ def build(events):
 
 def main():
     cache = load(ROOT / "data/scraped.json", {})
-    slugs = set(EXTRA_SLUGS)
+    slugs = set(EXTRA_SLUGS) | guess_slugs()
     for u in LIST_URLS:
         try:
-            slugs |= set(slugs_from(get(u)))
+            slugs |= set(diagnose(u, get(u)))
         except Exception as e:
             print("新聞列表失敗:", u, e)
     if not slugs:
@@ -151,6 +178,9 @@ def main():
             ev = scrape(s)
             if ev:
                 cache[s] = ev
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                print("  失敗:", s, e)
         except Exception as e:
             print("  失敗:", s, e)
     (ROOT / "data").mkdir(exist_ok=True)
