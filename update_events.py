@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """抓 Pikmin Bloom 官方新聞 -> 與手動資料合併 -> 產生 docs/index.html。只用標準函式庫。"""
-import json, re, html, sys, urllib.request, urllib.error
+import json, re, html, sys, urllib.request, urllib.error, urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -58,20 +58,33 @@ def guess_slugs():
     return out
 
 
+def scan_scripts(url, text):
+    """新聞列表若是 JS 動態載入，文章清單常藏在腳本檔裡：把頁面引用的腳本也掃一遍。"""
+    found = set()
+    for s in re.findall(r"<script[^>]+src=[\"']([^\"']+)[\"']", text)[:10]:
+        full = urllib.parse.urljoin(url, s)
+        print("     腳本:", full)
+        try:
+            js = get(full, timeout=40)
+        except Exception as e:
+            print("       讀取失敗:", e)
+            continue
+        c = slugs_from(js)
+        found |= set(c)
+        print("       %d bytes, %d 個 slug" % (len(js), len(c)))
+        apis = sorted(set(re.findall(r"https?://[\w./-]+(?:\.json|/api/[\w./-]*|/rest/[\w./-]*|/v\d/[\w./-]*)", js)))[:8]
+        for a in apis:
+            print("       API?:", a)
+    return found
+
+
 def diagnose(url, text):
     cands = slugs_from(text)
     print("  %s -> %d bytes, %d 個 slug" % (url, len(text), len(cands)))
-    if not cands:
-        hits = sorted(set(re.findall(r"(?:src|href)=\"([^\"]*(?:news|api|json|_next)[^\"]*)\"", text)))[:12]
-        for h in hits:
-            print("     可能相關:", h)
+    if not cands and "sitemap" not in url:
+        cands = sorted(scan_scripts(url, text))
+        print("     腳本合計找到 %d 個 slug" % len(cands))
     return cands
-
-
-def slug_key(s):  # 新的排前面
-    m = re.match(r"([a-z]{3})[a-z]*(\d{2})-", s)
-    mon = [x[:3].lower() for x in MONTHS].index(m.group(1)) + 1 if m and m.group(1) in [x[:3].lower() for x in MONTHS] else 0
-    return (int(m.group(2)) if m else 0, mon)
 
 
 def parse_dates(text, year):
