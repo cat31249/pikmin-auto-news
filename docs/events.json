@@ -1,5 +1,14 @@
 [
  {
+  "id": "nov26-communityday",
+  "s": "2026-11-14",
+  "e": "2026-11-15",
+  "t": "社群日將在2026年11月14日和15日開跑",
+  "c": "社群日",
+  "d": "This Community Day, Big Flowers will be blooming into geraniums! Get your steps in to obtain a new Flower Badge, and load up on seasonal flower petals while you’re at it!",
+  "url": "https://pikminbloom.com/zh_hant/news/nov26-communityday"
+ },
+ {
   "id": "m01",
   "s": "2027-01-30",
   "e": "2027-01-31",
@@ -190,6 +199,14 @@
   "t": "巨大奇異蘑菇（第 4 波）",
   "c": "蘑菇",
   "d": "第 4 波蘑菇登場。"
+ },
+ {
+  "id": "m17",
+  "s": "2026-12-30",
+  "e": "2026-12-31",
+  "t": "巨大奇異蘑菇（第 5 波）",
+  "c": "蘑菇",
+  "d": "官方公告 12 月最後兩天也有蘑菇，第 5 波登場。"
  },
  {
   "id": "m16",

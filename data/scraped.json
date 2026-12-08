@@ -1,1 +1,20 @@
-{}
+{
+ "dec26-communityday": {
+  "id": "dec26-communityday",
+  "s": "2026-12-12",
+  "e": "2026-12-13",
+  "t": "社群日將在2026年12月12日和13日開跑",
+  "c": "社群日",
+  "d": "This Community Day, Big Flowers will be blooming into wood sorrels! Get your steps in to obtain a new Flower Badge, and load up on seasonal flower petals while you’re at it!",
+  "url": "https://pikminbloom.com/zh_hant/news/dec26-communityday"
+ },
+ "nov26-communityday": {
+  "id": "nov26-communityday",
+  "s": "2026-11-14",
+  "e": "2026-11-15",
+  "t": "社群日將在2026年11月14日和15日開跑",
+  "c": "社群日",
+  "d": "This Community Day, Big Flowers will be blooming into geraniums! Get your steps in to obtain a new Flower Badge, and load up on seasonal flower petals while you’re at it!",
+  "url": "https://pikminbloom.com/zh_hant/news/nov26-communityday"
+ }
+}
