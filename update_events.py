@@ -5,6 +5,12 @@ import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+try:
+    sys.stdout.reconfigure(line_buffering=True)
+    sys.stderr = sys.stdout
+except Exception:
+    pass
+
 ROOT = Path(__file__).parent
 BASE = "https://pikminbloom.com"
 LIST_URLS = [BASE + "/zh_hant/news", BASE + "/en/news", BASE + "/news", BASE + "/sitemap.xml",
@@ -75,6 +81,16 @@ def scan_scripts(url, text):
         apis = sorted(set(re.findall(r"https?://[\w./-]+(?:\.json|/api/[\w./-]*|/rest/[\w./-]*|/v\d/[\w./-]*)", js)))[:8]
         for a in apis:
             print("       API?:", a)
+        for rel in sorted(set(re.findall(r"[\"'](/[\w./-]+\.json)[\"']", js)))[:6]:
+            full2 = urllib.parse.urljoin(url, rel)
+            print("       JSON?:", full2)
+            try:
+                j = get(full2, timeout=30)
+                c2 = slugs_from(j)
+                found |= set(c2)
+                print("         %d bytes, %d 個 slug" % (len(j), len(c2)))
+            except Exception as e:
+                print("         失敗:", e)
     return found
 
 
@@ -82,6 +98,8 @@ def diagnose(url, text):
     cands = slugs_from(text)
     print("  %s -> %d bytes, %d 個 slug" % (url, len(text), len(cands)))
     if not cands and "sitemap" not in url:
+        print("     頁面文字:", strip(text)[:300])
+        print("     連結樣本:", re.findall(r"href=[\"']([^\"']+)[\"']", text)[:10])
         cands = sorted(scan_scripts(url, text))
         print("     腳本合計找到 %d 個 slug" % len(cands))
     return cands
